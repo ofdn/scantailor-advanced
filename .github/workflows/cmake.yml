@@ -69,25 +69,25 @@ jobs:
         mv ScanTailor*.AppImage scantailor-advanced.AppImage
       
     - name: Upload Linux bin
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: scantailor-linux-ubuntu-latest-qt5
         path: build/scantailor-advanced
 
     - name: Upload Linux DEB
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: scantailor-linux-ubuntu-latest-qt5-deb
         path: build/scantailor-advanced.deb
 
     - name: Upload Linux RPM
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: scantailor-linux-ubuntu-latest-qt5-rpm
         path: build/scantailor-advanced.rpm
 
     - name: Upload Linux AppImage
-      uses: actions/upload-artifact@v6
+      uses: actions/upload-artifact@v7
       with:
         name: scantailor-linux-appimage
         path: build/scantailor-advanced.AppImage

@@ -42,7 +42,7 @@ jobs:
           flatpak build-bundle repo "ScanTailor-Advanced-${{ github.ref_name }}.flatpak" org.scantailor.Advanced
 
       - name: Upload bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ScanTailor-Advanced-flatpak-${{ github.ref_name }}
           path: "*.flatpak"
