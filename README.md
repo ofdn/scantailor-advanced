@@ -1,0 +1,1 @@
+This is the OpenSpeaks version of [ScanTailor Advanced](https://github.com/ScanTailor-Advanced/scantailor-advanced) 1.2.1 by Joseph Artsimovich, 4lex4 and contributors, changed by Subhashish Panigrahi in December 2026 to find pages in book photos, erase marks and run OCR.
