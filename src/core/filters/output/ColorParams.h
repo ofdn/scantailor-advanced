@@ -20,6 +20,8 @@ class ColorParams {
 
   explicit ColorParams(const QDomElement& el);
 
+  bool operator==(const ColorParams& other) const;
+
   QDomElement toXml(QDomDocument& doc, const QString& name) const;
 
   ColorMode colorMode() const;

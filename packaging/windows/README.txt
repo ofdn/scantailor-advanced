@@ -1,5 +1,5 @@
-ScanTailor Advanced 1.2.1, OpenSpeaks beta 2
-22 December 2026
+ScanTailor Advanced 1.2.1, OpenSpeaks beta 3
+23 December 2026
 
 This is a test version of ScanTailor Advanced, changed by Subhashish Panigrahi
 for old printed books. It cleans book photos and scans, and makes pages ready
@@ -14,6 +14,8 @@ WHAT'S NEW IN THIS VERSION
 - It reads old Odia print, and over 100 other languages, and makes a
   searchable PDF and a text file.
 - It has a brush for erasing fingers and other marks.
+- It removes spots, such as insect holes, stains and specks.
+- It can use the same settings on every page.
 
 It needs 64-bit Windows 10 (version 1809 or later) or Windows 11.
 
@@ -34,9 +36,11 @@ MAKE A BOOK
 1. Click New Project and choose the folder with your page images
    (JPG, PNG or TIFF). PDF files don't open.
 2. If it asks for the DPI, enter the DPI of your scans, such as 300 or 400.
-3. Go through the six steps on the left. The small arrow beside a step
-   runs it for all pages.
-4. Your finished pages are in the folder named "out", next to your images.
+3. Select step 5, Margins, and click the small arrow beside it. This runs
+   steps 1 to 5 on all pages.
+4. Look through the pages in step 4, and fix any box that is wrong.
+5. Select step 6, Output, and click the small arrow beside it.
+6. Your finished pages are in the folder named "out", next to your images.
 
 Your original images aren't changed.
 
@@ -52,8 +56,24 @@ REMOVE SEALS AND PEN MARKS (step 6, Output)
 
 Tick "Remove colored ink". It removes blue, purple, green and
 bright red ink, and keeps the black print under it. Black or grey marks stay.
-To use it on every page, click the "Apply To" button under the colour
-options.
+
+
+USE THE SAME SETTINGS ON EVERY PAGE (step 6, Output)
+
+1. Tick "Use these settings on all pages" at the top of the left panel.
+2. Change the settings on any page. Every page gets the same ones.
+3. Click the small arrow beside step 6 to make all the pages again.
+
+This replaces settings you chose for single pages. Erased marks stay.
+
+
+REMOVE SPOTS (step 6, Output)
+
+1. Set Mode to Black and White or Mixed.
+2. Under Options in the left panel, tick "Remove spots".
+3. Open the Despeckling tab to see what was removed.
+
+Spots close to the text stay. Erase those by hand.
 
 
 ERASE FINGERS AND OTHER MARKS (step 6, Output)
@@ -92,7 +112,7 @@ OCR makes mistakes, so check the text before you use it.
 
 PLEASE TELL US
 
-- the version: OpenSpeaks beta 2 (also under Help, About)
+- the version: OpenSpeaks beta 3 (also under Help, About)
 - your Windows version
 - which step went wrong, and on which page
 - the page image and a screenshot, if you can share them

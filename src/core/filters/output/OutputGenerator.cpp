@@ -62,6 +62,7 @@
 #include "FillColorProperty.h"
 #include "FilterData.h"
 #include "ForegroundType.h"
+#include "NonTextMarkRemover.h"
 #include "OutputImageBuilder.h"
 #include "OutputProcessingParams.h"
 #include "Params.h"
@@ -2486,6 +2487,9 @@ void OutputGenerator::Processor::maybeDespeckleInPlace(BinaryImage& image,
     if (m_dbg) {
       m_dbg->add(image, "despeckled");
     }
+  }
+  if (m_colorParams.blackWhiteOptions().removeNonTextMarks()) {
+    removeNonTextMarks(image, dpi);
   }
 
   if (specklesImg) {

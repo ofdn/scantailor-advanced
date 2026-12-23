@@ -19,6 +19,11 @@ QDomElement ColorParams::toXml(QDomDocument& doc, const QString& name) const {
   return el;
 }
 
+bool ColorParams::operator==(const ColorParams& other) const {
+  return (m_colorMode == other.m_colorMode) && (m_colorCommonOptions == other.m_colorCommonOptions)
+         && (m_bwOptions == other.m_bwOptions);
+}
+
 ColorMode ColorParams::parseColorMode(const QString& str) {
   if (str == "bw") {
     return BLACK_AND_WHITE;

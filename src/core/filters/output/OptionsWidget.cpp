@@ -108,6 +108,10 @@ OptionsWidget::OptionsWidget(std::shared_ptr<Settings> settings, const PageSelec
   connect(eraserClearButton, &QPushButton::clicked, this, &OptionsWidget::eraserClearRequested);
   connect(binarizationOptions, SIGNAL(currentChanged(int)), this, SLOT(updateBinarizationOptionsDisplay(int)));
 
+  connect(allPagesCB, &QCheckBox::clicked, this, &OptionsWidget::copySettingsToAllPages);
+  // sent after every change
+  connect(this, &OptionsWidget::reloadRequested, this, &OptionsWidget::copySettingsToAllPages);
+
   setupUiConnections();
 }
 
@@ -349,6 +353,30 @@ void OptionsWidget::dpiChanged(const std::set<PageId>& pages, const Dpi& dpi) {
   }
 }
 
+void OptionsWidget::copySettingsToAllPages() {
+  if (!allPagesCB->isChecked()) {
+    return;
+  }
+  const Params params(m_settings->getParams(m_pageId));
+  bool changed = false;
+  for (const PageId& pageId : m_pageSelectionAccessor.allPages().selectAll()) {
+    const Params old(m_settings->getParams(pageId));
+    if ((old.colorParams() == params.colorParams()) && (old.despeckleLevel() == params.despeckleLevel())
+        && (old.pictureShapeOptions() == params.pictureShapeOptions())
+        && (old.splittingOptions() == params.splittingOptions())) {
+      continue;
+    }
+    m_settings->setColorParams(pageId, params.colorParams());
+    m_settings->setDespeckleLevel(pageId, params.despeckleLevel());
+    m_settings->setPictureShapeOptions(pageId, params.pictureShapeOptions());
+    m_settings->setSplittingOptions(pageId, params.splittingOptions());
+    changed = true;
+  }
+  if (changed) {
+    emit invalidateAllThumbnails();
+  }
+}
+
 void OptionsWidget::applyColorsConfirmed(const std::set<PageId>& pages) {
   for (const PageId& pageId : pages) {
     m_settings->setColorParams(pageId, m_colorParams);
@@ -405,6 +433,14 @@ void OptionsWidget::despeckleToggled(bool checked) {
   despeckleSlider->setEnabled(checked);
 }
 
+void OptionsWidget::removeNonTextMarksToggled(const bool checked) {
+  BlackWhiteOptions opt(m_colorParams.blackWhiteOptions());
+  opt.setRemoveNonTextMarks(checked);
+  m_colorParams.setBlackWhiteOptions(opt);
+  m_settings->setColorParams(m_pageId, m_colorParams);
+  emit reloadRequested();
+}
+
 void OptionsWidget::despeckleSliderReleased() {
   const double value = 0.1 * despeckleSlider->value();
   handleDespeckleLevelChange(value);
@@ -438,8 +474,10 @@ void OptionsWidget::handleDespeckleLevelChange(const double level, const bool de
   bool handled = false;
   emit despeckleLevelChanged(level, &handled);
 
-  if (handled) {
+  // the tab can redo the despeckling by itself, but not the non-text marks
+  if (handled && !m_colorParams.blackWhiteOptions().removeNonTextMarks()) {
     // This means we are on the "Despeckling" tab.
+    copySettingsToAllPages();
     emit invalidateThumbnail(m_pageId);
   } else {
     if (delay) {
@@ -672,6 +710,8 @@ void OptionsWidget::updateColorsDisplay() {
   equalizeIlluminationColorCB->setVisible(colorMode != BLACK_AND_WHITE);
   equalizeIlluminationColorCB->setEnabled(colorMode == COLOR_GRAYSCALE || blackWhiteOptions.normalizeIllumination());
   removeColoredInkCB->setChecked(colorCommonOptions.removeColoredInk());
+  removeNonTextMarksCB->setChecked(blackWhiteOptions.removeNonTextMarks());
+  removeNonTextMarksCB->setVisible(thresholdOptionsVisible);
   savitzkyGolaySmoothingCB->setChecked(blackWhiteOptions.isSavitzkyGolaySmoothingEnabled());
   savitzkyGolaySmoothingCB->setVisible(thresholdOptionsVisible);
   morphologicalSmoothingCB->setChecked(blackWhiteOptions.isMorphologicalSmoothingEnabled());
@@ -1042,6 +1082,7 @@ void OptionsWidget::setupUiConnections() {
   CONNECT(applyDepthPerceptionButton, SIGNAL(clicked()), this, SLOT(applyDepthPerceptionButtonClicked()));
 
   CONNECT(despeckleCB, SIGNAL(clicked(bool)), this, SLOT(despeckleToggled(bool)));
+  CONNECT(removeNonTextMarksCB, SIGNAL(clicked(bool)), this, SLOT(removeNonTextMarksToggled(bool)));
   CONNECT(despeckleSlider, SIGNAL(sliderReleased()), this, SLOT(despeckleSliderReleased()));
   CONNECT(despeckleSlider, SIGNAL(valueChanged(int)), this, SLOT(despeckleSliderValueChanged(int)));
   CONNECT(applyDespeckleButton, SIGNAL(clicked()), this, SLOT(applyDespeckleButtonClicked()));

@@ -141,8 +141,10 @@ FilterResultPtr Task::process(const TaskStatus& status, const FilterData& data, 
   QFileInfo specklesFileInfo(specklesFilePath);
 
   const bool needPictureEditor = renderParams.mixedOutput() && !m_batchProcessing;
-  const bool needSpecklesImage
-      = ((params.despeckleLevel() != .0) && renderParams.needBinarization() && !m_batchProcessing);
+  const bool removesSpeckles
+      = renderParams.needBinarization()
+        && ((params.despeckleLevel() != .0) || params.colorParams().blackWhiteOptions().removeNonTextMarks());
+  const bool needSpecklesImage = removesSpeckles && !m_batchProcessing;
 
   {
     std::unique_ptr<OutputParams> storedOutputParams(m_settings->getOutputParams(m_pageId));
@@ -304,7 +306,7 @@ FilterResultPtr Task::process(const TaskStatus& status, const FilterData& data, 
     // for visualization purposes, but also for re-doing despeckling at
     // different levels without going through the whole output generation process.
     const bool writeAutomask = renderParams.mixedOutput();
-    const bool writeSpecklesFile = ((params.despeckleLevel() != .0) && renderParams.needBinarization());
+    const bool writeSpecklesFile = removesSpeckles;
 
     automaskImg = BinaryImage();
     specklesImg = BinaryImage();

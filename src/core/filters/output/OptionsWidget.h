@@ -160,6 +160,10 @@ class OptionsWidget : public FilterOptionsWidget, private Ui::OptionsWidget {
 
   void despeckleToggled(bool checked);
 
+  void removeNonTextMarksToggled(bool checked);
+
+  void copySettingsToAllPages();
+
   void despeckleSliderReleased();
 
   void despeckleSliderValueChanged(int value);

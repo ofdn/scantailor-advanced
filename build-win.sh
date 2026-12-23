@@ -1,12 +1,12 @@
 #!/bin/sh
-# Builds dist/ScanTailor-Advanced-1.2.1-openspeaks-beta2-windows.zip on a Mac.
+# Builds dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-windows.zip on a Mac.
 # TOOLS holds llvm-mingw, Qt for Windows and the static libraries, TESSDATA has ori_histv3.traineddata.
 set -e
 cd "$(dirname "$0")"
 tools="${TOOLS:-$(cd ../win-build-tools && pwd)}"
 tessdata="${TESSDATA:-$(brew --prefix)/share/tessdata}"
 qt="$tools/qt/6.10.2/llvm-mingw_64"
-out="$PWD/dist/ScanTailor-Advanced-1.2.1-openspeaks-beta2-windows"
+out="$PWD/dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-windows"
 export PATH="$tools/shim:$PATH"
 
 cmake -G Ninja -B build-win -DCMAKE_TOOLCHAIN_FILE="$tools/mingw.cmake" -DCMAKE_BUILD_TYPE=Release \

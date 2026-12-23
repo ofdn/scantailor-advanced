@@ -29,6 +29,7 @@ set(sources
     BlackWhiteOptions.cpp BlackWhiteOptions.h
     ColorCommonOptions.cpp ColorCommonOptions.h
     ColoredInkRemover.cpp ColoredInkRemover.h
+    NonTextMarkRemover.cpp NonTextMarkRemover.h
     RenderParams.cpp RenderParams.h
     ColorParams.cpp ColorParams.h
     OutputImageParams.cpp OutputImageParams.h

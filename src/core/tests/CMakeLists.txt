@@ -1,6 +1,7 @@
 set(sources
     main.cpp
     TestColoredInkRemover.cpp
+    TestNonTextMarkRemover.cpp
     TestContentSpanFinder.cpp
     TestDeskewParams.cpp
     TestEraserBrush.cpp

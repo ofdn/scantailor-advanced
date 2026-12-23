@@ -83,6 +83,10 @@ class BlackWhiteOptions {
 
   void setNormalizeIllumination(bool val);
 
+  bool removeNonTextMarks() const;
+
+  void setRemoveNonTextMarks(bool val);
+
   bool isSavitzkyGolaySmoothingEnabled() const;
 
   void setSavitzkyGolaySmoothingEnabled(bool savitzkyGolaySmoothingEnabled);
@@ -129,6 +133,7 @@ class BlackWhiteOptions {
   bool m_savitzkyGolaySmoothingEnabled;
   bool m_morphologicalSmoothingEnabled;
   bool m_normalizeIllumination;
+  bool m_removeNonTextMarks;
   int m_windowSize;
   double m_sauvolaCoef;
   int m_wolfLowerBound;
@@ -209,6 +214,14 @@ inline int BlackWhiteOptions::thresholdAdjustment() const {
 
 inline void BlackWhiteOptions::setThresholdAdjustment(int val) {
   m_thresholdAdjustment = val;
+}
+
+inline bool BlackWhiteOptions::removeNonTextMarks() const {
+  return m_removeNonTextMarks;
+}
+
+inline void BlackWhiteOptions::setRemoveNonTextMarks(bool val) {
+  m_removeNonTextMarks = val;
 }
 
 inline bool BlackWhiteOptions::normalizeIllumination() const {

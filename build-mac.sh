@@ -41,5 +41,5 @@ for program in scantailor-advanced tesseract; do
 done
 codesign --force --deep -s - "$app"
 codesign --verify --deep --strict "$app"
-rm -f dist/ScanTailor-Advanced-1.2.1-openspeaks-beta2-mac.zip
-ditto -c -k --keepParent "$app" dist/ScanTailor-Advanced-1.2.1-openspeaks-beta2-mac.zip
+rm -f dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-mac.zip
+ditto -c -k --keepParent "$app" dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-mac.zip
