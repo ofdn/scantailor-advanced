@@ -144,7 +144,8 @@ void OptionsWidget::eraserBrushChanged(bool brush) {
   (brush ? eraserBrushRB : eraserShapeRB)->setChecked(true);
   eraserSizeLabel->setEnabled(brush);
   eraserSizeSlider->setEnabled(brush);
-  eraserHint->setText(brush ? tr("Paint over the mark. Pink areas are erased. [ and ] change the size. Hold Shift and drag to move the page.")
+  eraserHint->setText(brush ? tr("Paint over the mark. Pink areas are erased. [ and ] change the size. Hold Shift and "
+                                 "drag to move the page.")
                             : tr("Z: click round the mark. X: draw round it. C: rectangle."));
   ApplicationSettings::getInstance().setEraserBrushEnabled(brush);
 }

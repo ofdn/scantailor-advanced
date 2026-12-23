@@ -59,11 +59,11 @@ bool near(const QRectF& a, const QRectF& b, double by) {
 BOOST_AUTO_TEST_SUITE(PageFinderTestSuite)
 
 BOOST_AUTO_TEST_CASE(charts_of_different_shapes) {
-  const QList<QColor> colors{QColor(120, 80, 65),  QColor(200, 150, 130), QColor(90, 120, 155),  QColor(90, 110, 65),
-                             QColor(130, 130, 175), QColor(100, 190, 170), QColor(215, 125, 45),  QColor(80, 90, 165),
-                             QColor(195, 80, 95),   QColor(95, 60, 105),   QColor(160, 190, 65),  QColor(225, 160, 45),
-                             QColor(55, 60, 150),   QColor(70, 150, 75),   QColor(175, 45, 60),   QColor(230, 200, 30),
-                             QColor(190, 85, 150),  QColor(10, 135, 160),  QColor(243, 243, 242), QColor(200, 200, 200)};
+  const QList<QColor> colors{
+      QColor(120, 80, 65),   QColor(200, 150, 130), QColor(90, 120, 155), QColor(90, 110, 65),   QColor(130, 130, 175),
+      QColor(100, 190, 170), QColor(215, 125, 45),  QColor(80, 90, 165),  QColor(195, 80, 95),   QColor(95, 60, 105),
+      QColor(160, 190, 65),  QColor(225, 160, 45),  QColor(55, 60, 150),  QColor(70, 150, 75),   QColor(175, 45, 60),
+      QColor(230, 200, 30),  QColor(190, 85, 150),  QColor(10, 135, 160), QColor(243, 243, 242), QColor(200, 200, 200)};
   // columns, patch size, gap, tilt
   for (const auto& [columns, size, gap, tilt] :
        {std::tuple(5, 40, 8, 0), std::tuple(10, 26, 0, 0), std::tuple(1, 34, 3, 0), std::tuple(4, 44, 6, 4)}) {

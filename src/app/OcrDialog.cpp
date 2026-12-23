@@ -32,7 +32,7 @@ OcrDialog::OcrDialog(const QStringList& images, const QString& pdfPath, const Oc
   setAutoReset(false);
 
   connect(&m_process, &QProcess::readyReadStandardError, this, &OcrDialog::readProgress);
-  connect(&m_process, &QProcess::finished, this, &OcrDialog::processFinished);
+  connect(&m_process, qOverload<int, QProcess::ExitStatus>(&QProcess::finished), this, &OcrDialog::processFinished);
   connect(&m_process, &QProcess::errorOccurred, this, &OcrDialog::processFailed);
   connect(this, &QProgressDialog::canceled, this, &QObject::deleteLater);
 }
@@ -57,10 +57,10 @@ void OcrDialog::start() {
   list.close();
 
   // written to the temporary folder first, so a stopped run leaves no half PDF behind
-  m_process.start(programPath(), {QDir::toNativeSeparators(list.fileName()),
-                                  QDir::toNativeSeparators(m_tempDir.filePath("book")), "--tessdata-dir",
-                                  QDir::toNativeSeparators(m_model.folder()), "-l", m_model.name(), "--psm", "3", "-c",
-                                  "tessedit_create_pdf=1", "-c", "tessedit_create_txt=1"});
+  m_process.start(programPath(),
+                  {QDir::toNativeSeparators(list.fileName()), QDir::toNativeSeparators(m_tempDir.filePath("book")),
+                   "--tessdata-dir", QDir::toNativeSeparators(m_model.folder()), "-l", m_model.name(), "--psm", "3",
+                   "-c", "tessedit_create_pdf=1", "-c", "tessedit_create_txt=1"});
   show();
 }
 

@@ -29,8 +29,8 @@ OcrModelDialog::OcrModelDialog(QWidget* parent) : QDialog(parent) {
   okButton->setMinimumWidth(okButton->fontMetrics().horizontalAdvance(tr("Download and use")) + 32);
   ui.alwaysCB->setChecked(OcrModels::isAlwaysUsed());
 
-  connect(ui.languageBox, &QComboBox::currentIndexChanged, this, &OcrModelDialog::showModels);
-  connect(ui.modelBox, &QComboBox::currentIndexChanged, this, &OcrModelDialog::showModel);
+  connect(ui.languageBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &OcrModelDialog::showModels);
+  connect(ui.modelBox, qOverload<int>(&QComboBox::currentIndexChanged), this, &OcrModelDialog::showModel);
   connect(ui.fileButton, &QPushButton::clicked, this, &OcrModelDialog::addFromFile);
   connect(ui.linkButton, &QPushButton::clicked, this, &OcrModelDialog::addFromLink);
   connect(ui.updateButton, &QPushButton::clicked, this, &OcrModelDialog::updateList);
@@ -92,8 +92,7 @@ void OcrModelDialog::showLanguages(const OcrModel& selected) {
   if (index >= 0) {
     ui.modelBox->setCurrentIndex(index);
   }
-  ui.listLabel->setText(
-      tr("List of models: %1").arg(QLocale().toString(m_models.updated(), "dd MMMM yyyy")));
+  ui.listLabel->setText(tr("List of models: %1").arg(QLocale().toString(m_models.updated(), "dd MMMM yyyy")));
 }
 
 void OcrModelDialog::showModels() {
@@ -127,7 +126,9 @@ void OcrModelDialog::showModel() {
                                         : tr("File: %1").arg(current.path));
   ui.modelLabel->setText(current.description() + "\n" + source + "\n" + state);
   ui.buttonBox->button(QDialogButtonBox::Ok)
-      ->setText(!current.isInstalled() ? tr("Download and use") : outdated ? tr("Update and use") : tr("Use this model"));
+      ->setText(!current.isInstalled() ? tr("Download and use")
+                : outdated             ? tr("Update and use")
+                                       : tr("Use this model"));
 }
 
 OcrModel OcrModelDialog::model() const {
@@ -136,9 +137,9 @@ OcrModel OcrModelDialog::model() const {
 
 void OcrModelDialog::setBusy(const QString& text) {
   const bool busy = !text.isEmpty();
-  for (QWidget* widget : std::initializer_list<QWidget*>{ui.languageBox, ui.modelBox, ui.fileButton, ui.linkButton,
-                                                         ui.updateButton, ui.alwaysCB,
-                                                         ui.buttonBox->button(QDialogButtonBox::Ok)}) {
+  for (QWidget* widget :
+       std::initializer_list<QWidget*>{ui.languageBox, ui.modelBox, ui.fileButton, ui.linkButton, ui.updateButton,
+                                       ui.alwaysCB, ui.buttonBox->button(QDialogButtonBox::Ok)}) {
     widget->setEnabled(!busy);
   }
   ui.progressLabel->setText(text);
@@ -183,8 +184,8 @@ void OcrModelDialog::reject() {
 }
 
 void OcrModelDialog::addFromFile() {
-  const QString path(QFileDialog::getOpenFileName(this, tr("Open a model"), QString(),
-                                                  tr("Tesseract models") + " (*.traineddata)"));
+  const QString path(
+      QFileDialog::getOpenFileName(this, tr("Open a model"), QString(), tr("Tesseract models") + " (*.traineddata)"));
   if (path.isEmpty()) {
     return;
   }

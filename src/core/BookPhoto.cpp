@@ -166,8 +166,8 @@ int countStrongColors(const std::vector<Area>& patches) {
   std::vector<int> hues;
   for (const Area& patch : patches) {
     const QColor color(patch.color());
-    const int strength = std::max({color.red(), color.green(), color.blue()})
-                         - std::min({color.red(), color.green(), color.blue()});
+    const int strength
+        = std::max({color.red(), color.green(), color.blue()}) - std::min({color.red(), color.green(), color.blue()});
     if ((strength < 50) || (color.hsvSaturation() < 110)) {
       continue;
     }
@@ -196,9 +196,9 @@ QRect BookPhoto::findColorChart(const QImage& image) {
   for (int y = 1; y + 1 < height; ++y) {
     for (int x = 1; x + 1 < width; ++x) {
       const QRgb color = small.pixel(x, y);
-      flat[y * width + x] = (difference(color, small.pixel(x + 1, y)) < 14) && (difference(color, small.pixel(x - 1, y)) < 14)
-                            && (difference(color, small.pixel(x, y + 1)) < 14)
-                            && (difference(color, small.pixel(x, y - 1)) < 14);
+      flat[y * width + x]
+          = (difference(color, small.pixel(x + 1, y)) < 14) && (difference(color, small.pixel(x - 1, y)) < 14)
+            && (difference(color, small.pixel(x, y + 1)) < 14) && (difference(color, small.pixel(x, y - 1)) < 14);
     }
   }
 
@@ -303,8 +303,8 @@ QRect BookPhoto::findPage(const QImage& image, const QRect& chart) {
   std::vector<char> mask(all.size());
   std::transform(all.begin(), all.end(), mask.begin(), [threshold](int d) { return char(d > threshold); });
   // a thick printed frame can cut the edge of the paper off from the rest
-  const std::vector<Area> joined(findLightAreas(
-      small, openMask(closeMask(mask, width, height, FRAME_RADIUS), width, height, 4)));
+  const std::vector<Area> joined(
+      findLightAreas(small, openMask(closeMask(mask, width, height, FRAME_RADIUS), width, height, 4)));
   const std::vector<Area> areas(findLightAreas(small, openMask(mask, width, height, 4)));
   if (joined.empty() || areas.empty() || !looksLikePage(joined[0], small)) {
     return QRect();
@@ -346,7 +346,8 @@ QRectF BookPhoto::findPage(const FilterData& data) {
   upright.fill(QColor(edge[edge.size() / 2]));
   {
     QTransform transform;
-    transform.scale(double(data.origImage().width()) / small.width(), double(data.origImage().height()) / small.height());
+    transform.scale(double(data.origImage().width()) / small.width(),
+                    double(data.origImage().height()) / small.height());
     transform *= data.xform().transform();
     transform *= QTransform::fromTranslate(-area.left(), -area.top());
     transform *= QTransform::fromScale(scale, scale);

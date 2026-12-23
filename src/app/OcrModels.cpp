@@ -111,12 +111,14 @@ QString OcrModel::title() const {
     return OcrModels::tr("Standard: between best and fast");
   }
   const QString kind(path.section('/', -2, -2));
-  return OcrModels::tr("Community: %1").arg(name()) + (kind == "best" || kind.isEmpty() ? QString() : " (" + kind + ")");
+  return OcrModels::tr("Community: %1").arg(name())
+         + (kind == "best" || kind.isEmpty() ? QString() : " (" + kind + ")");
 }
 
 QString OcrModel::description() const {
   if (repo == INCLUDED) {
-    return OcrModels::tr("For Odia letterpress print of the 19th and early 20th centuries. Made by Subhashish Panigrahi.");
+    return OcrModels::tr(
+        "For Odia letterpress print of the 19th and early 20th centuries. Made by Subhashish Panigrahi.");
   }
   if (repo == OWN) {
     return OcrModels::tr("A model from your own file or link.");
@@ -151,7 +153,7 @@ bool OcrModels::readList(const QByteArray& json) {
   for (const auto& value : models) {
     const QJsonObject item(value.toObject());
     const OcrModel model{item["repo"].toString(), item["path"].toString(), item["sha"].toString(),
-                         item["size"].toInteger()};
+                         item["size"].toVariant().toLongLong()};
     // page layout and equation data, not languages
     if ((model.name() != "osd") && (model.name() != "equ") && !model.path.contains("..")) {
       m_models << model;
@@ -162,7 +164,9 @@ bool OcrModels::readList(const QByteArray& json) {
 }
 
 void OcrModels::addOwnModels() {
-  m_models.removeIf([](const OcrModel& model) { return model.repo == OWN; });
+  m_models.erase(
+      std::remove_if(m_models.begin(), m_models.end(), [](const OcrModel& model) { return model.repo == OWN; }),
+      m_models.end());
   for (const QString& file :
        QDir(userFolder() + "/" + OWN).entryList({QString("*") + EXTENSION}, QDir::Files, QDir::Name)) {
     m_models << OcrModel{OWN, file, QString(), 0};
@@ -272,7 +276,7 @@ void OcrModels::requestRepo(int index) {
       const QJsonObject item(value.toObject());
       if (item["path"].toString().endsWith(EXTENSION)) {
         m_newModels << OcrModel{REPOS[index], item["path"].toString(), item["sha"].toString(),
-                                item["size"].toInteger()};
+                                item["size"].toVariant().toLongLong()};
       }
     }
     if (m_newModels.size() == before) {
@@ -288,9 +292,9 @@ void OcrModels::requestRepo(int index) {
     for (const OcrModel& model : m_newModels) {
       models << QJsonObject{{"repo", model.repo}, {"path", model.path}, {"sha", model.sha}, {"size", model.size}};
     }
-    const QByteArray json(QJsonDocument(QJsonObject{{"updated", QDate::currentDate().toString(Qt::ISODate)},
-                                                    {"models", models}})
-                              .toJson(QJsonDocument::Compact));
+    const QByteArray json(
+        QJsonDocument(QJsonObject{{"updated", QDate::currentDate().toString(Qt::ISODate)}, {"models", models}})
+            .toJson(QJsonDocument::Compact));
     QDir().mkpath(userFolder());
     QSaveFile file(userFolder() + "/models.json");
     if (!file.open(QIODevice::WriteOnly) || (file.write(json) != json.size()) || !file.commit()) {

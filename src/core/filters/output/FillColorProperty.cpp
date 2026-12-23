@@ -10,7 +10,8 @@
 namespace output {
 const char FillColorProperty::m_propertyName[] = "FillColorProperty";
 
-FillColorProperty::FillColorProperty(const QDomElement& el) : m_rgb(rgbFromString(el.attribute("color"))), m_paperColor(el.attribute("paper") == "1") {}
+FillColorProperty::FillColorProperty(const QDomElement& el)
+    : m_rgb(rgbFromString(el.attribute("color"))), m_paperColor(el.attribute("paper") == "1") {}
 
 void FillColorProperty::registerIn(PropertyFactory& factory) {
   factory.registerProperty(m_propertyName, &FillColorProperty::construct);

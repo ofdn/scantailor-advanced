@@ -563,10 +563,9 @@ void Task::UiUpdater::updateUI(FilterUiInterface* ui) {
   QObject::connect(optWidget, &OptionsWidget::eraserClearRequested, fillZoneEditor.get(), &FillZoneEditor::removeAll);
   QObject::connect(fillZoneEditor.get(), &FillZoneEditor::brushEnabledChanged, optWidget,
                    &OptionsWidget::eraserBrushChanged);
-  QObject::connect(fillZoneEditor.get(), &FillZoneEditor::brushSizeStepped, optWidget,
-                   &OptionsWidget::stepEraserSize);
-  QObject::connect(fillZoneEditor.get(), &FillZoneEditor::savedZoneRemoved, optWidget,
-                   &OptionsWidget::reloadRequested, Qt::QueuedConnection);
+  QObject::connect(fillZoneEditor.get(), &FillZoneEditor::brushSizeStepped, optWidget, &OptionsWidget::stepEraserSize);
+  QObject::connect(fillZoneEditor.get(), &FillZoneEditor::savedZoneRemoved, optWidget, &OptionsWidget::reloadRequested,
+                   Qt::QueuedConnection);
   tabImageRectMap->insert(std::pair<ImageViewTab, QRectF>(TAB_FILL_ZONES, m_xform.resultingRect()));
 
   std::unique_ptr<QWidget> despeckleView;
