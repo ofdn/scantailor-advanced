@@ -1,6 +1,6 @@
 #!/bin/sh
 # Builds dist/ScanTailor Advanced.app and a zip of it. Needs:
-#   brew install cmake ninja qtbase qtsvg qttools boost libtiff tesseract
+#   brew install cmake ninja qtbase qtsvg qttools boost libtiff tesseract qpdf mupdf-tools
 # TESSDATA is the folder with ori_histv3.traineddata.
 set -e
 cd "$(dirname "$0")"
@@ -20,11 +20,15 @@ cp build-mac/*.qm "$app/Contents/Resources/translations/"
 cp LICENSE "$app/Contents/Resources/"
 mkdir -p "$app/Contents/Resources/tessdata"
 cp "$tessdata/ori_histv3.traineddata" "$(brew --prefix)/share/tessdata/pdf.ttf" "$app/Contents/Resources/tessdata/"
-cp -L "$(brew --prefix)/bin/tesseract" "$app/Contents/MacOS/"
-chmod u+w "$app/Contents/MacOS/tesseract"
+for program in tesseract qpdf mutool; do
+  cp -L "$(brew --prefix)/bin/$program" "$app/Contents/MacOS/"
+  chmod u+w "$app/Contents/MacOS/$program"
+done
+cp "$(brew --prefix mupdf-tools)/COPYING" "$app/Contents/Resources/mutool-license.txt"
+cp "$(brew --prefix qpdf)/LICENSE.txt" "$app/Contents/Resources/qpdf-license.txt"
 
 # its signature check fails until the libraries are signed again below
-macdeployqt "$app" -executable="$app/Contents/MacOS/tesseract" -verbose=0 || true
+macdeployqt "$app" -executable="$app/Contents/MacOS/tesseract" -executable="$app/Contents/MacOS/qpdf" -verbose=0 || true
 
 # macdeployqt leaves some Homebrew paths behind
 for lib in "$frameworks"/*.dylib; do
@@ -33,7 +37,7 @@ for lib in "$frameworks"/*.dylib; do
     install_name_tool -change "$old" "@executable_path/../Frameworks/$(basename "$old")" "$lib" 2>/dev/null
   done
 done
-for program in scantailor-advanced tesseract; do
+for program in scantailor-advanced tesseract qpdf; do
   file="$app/Contents/MacOS/$program"
   install_name_tool -delete_rpath "$(brew --prefix)/lib" "$file" 2>/dev/null || true
   otool -l "$file" | grep -q "@executable_path/../Frameworks " ||
@@ -41,5 +45,5 @@ for program in scantailor-advanced tesseract; do
 done
 codesign --force --deep -s - "$app"
 codesign --verify --deep --strict "$app"
-rm -f dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-mac.zip
-ditto -c -k --keepParent "$app" dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-mac.zip
+rm -f dist/ScanTailor-Advanced-1.2.1-openspeaks-beta4-mac.zip
+ditto -c -k --keepParent "$app" dist/ScanTailor-Advanced-1.2.1-openspeaks-beta4-mac.zip

@@ -1,12 +1,12 @@
 #!/bin/sh
-# Builds dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-windows.zip on a Mac.
-# TOOLS holds llvm-mingw, Qt for Windows and the static libraries, TESSDATA has ori_histv3.traineddata.
+# Builds dist/ScanTailor-Advanced-1.2.1-openspeaks-beta4-windows.zip on a Mac.
+# TOOLS holds llvm-mingw, Qt for Windows, the static libraries, and mutool and qpdf in pdf/, TESSDATA has ori_histv3.traineddata.
 set -e
 cd "$(dirname "$0")"
 tools="${TOOLS:-$(cd ../win-build-tools && pwd)}"
 tessdata="${TESSDATA:-$(brew --prefix)/share/tessdata}"
 qt="$tools/qt/6.10.2/llvm-mingw_64"
-out="$PWD/dist/ScanTailor-Advanced-1.2.1-openspeaks-beta3-windows"
+out="$PWD/dist/ScanTailor-Advanced-1.2.1-openspeaks-beta4-windows"
 export PATH="$tools/shim:$PATH"
 
 cmake -G Ninja -B build-win -DCMAKE_TOOLCHAIN_FILE="$tools/mingw.cmake" -DCMAKE_BUILD_TYPE=Release \
@@ -29,6 +29,8 @@ for plugin in platforms/qwindows styles/qmodernwindowsstyle imageformats/qjpeg i
 done
 cp "$tools"/llvm/x86_64-w64-mingw32/bin/libc++.dll "$tools"/llvm/x86_64-w64-mingw32/bin/libunwind.dll "$out/"
 cp "$tools/deps/bin/tesseract.exe" "$out/ocr/"
+# mutool needs the Microsoft runtime, qpdf is the MinGW build
+cp "$tools"/pdf/* "$out/ocr/"
 cp "$tessdata/ori_histv3.traineddata" "$(brew --prefix)/share/tessdata/pdf.ttf" "$out/ocr/tessdata/"
 cp LICENSE "$out/LICENSE.txt"
 { printf '\357\273\277'; sed 's/$/\r/' packaging/windows/README.txt; } > "$out/README.txt"
