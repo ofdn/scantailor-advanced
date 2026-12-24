@@ -473,9 +473,7 @@ void ImageView::pageRectSetExternally(const QRectF& pageRect) {
   m_pageRect = pageRect;
 
   forcePageRectDescribeContent();
-  if (m_pageRectReloadRequested) {
-    emit manualPageRectSet(m_pageRect);
-  }
+  emit manualPageRectSet(m_pageRect);
 
   update();
 }
