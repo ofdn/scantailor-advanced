@@ -21,9 +21,12 @@ set(gui_only_sources
     ProjectCreationContext.cpp ProjectCreationContext.h
     ProjectOpeningContext.cpp ProjectOpeningContext.h
     OutOfMemoryDialog.cpp OutOfMemoryDialog.h
+    ImagePdf.cpp ImagePdf.h
     OcrDialog.cpp OcrDialog.h
     OcrModelDialog.cpp OcrModelDialog.h
     OcrModels.cpp OcrModels.h
+    PdfTextDialog.cpp PdfTextDialog.h
+    PdfTextJob.cpp PdfTextJob.h
     ThumbnailSequence.cpp ThumbnailSequence.h
     ProjectFilesDialog.cpp ProjectFilesDialog.h
     NewOpenProjectPanel.cpp NewOpenProjectPanel.h

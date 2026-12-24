@@ -4,7 +4,7 @@
 #define SCANTAILOR_VERSION_H_
 
 #define VERSION "1.2.1"
-#define EDITION "OpenSpeaks beta 3"
+#define EDITION "OpenSpeaks beta 4"
 #define VERSION_QUAD ""  // Must be "x.x.x.x" or an empty string.
 #define PROJECT_VERSION 4
 

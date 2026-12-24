@@ -182,6 +182,10 @@ class MainWindow : public QMainWindow, private FilterUiInterface, private Ui::Ma
 
   void recognizeText();
 
+  void addTextToPdfs();
+
+  void saveImagePdf();
+
   bool chooseOcrModel();
 
   void onSettingsChanged();
@@ -254,6 +258,10 @@ class MainWindow : public QMainWindow, private FilterUiInterface, private Ui::Ma
   bool isBatchProcessingInProgress() const;
 
   bool isProjectLoaded() const;
+
+  QStringList outputPages(const QString& title);
+
+  QString choosePdf(const QString& title);
 
   bool isBelowSelectContent() const;
 

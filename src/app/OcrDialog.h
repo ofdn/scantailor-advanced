@@ -10,6 +10,9 @@
 
 #include "OcrModels.h"
 
+/** The path of a program that comes with the app: tesseract, mutool or qpdf. */
+QString ocrProgram(const QString& name);
+
 /**
  * Runs the bundled Tesseract over the output pages and writes a searchable PDF
  * and a text file next to it.

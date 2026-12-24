@@ -79,6 +79,8 @@
     <addaction name="separator"/>
     <addaction name="actionOcr"/>
     <addaction name="actionOcrModel"/>
+    <addaction name="actionPdfText"/>
+    <addaction name="actionImagePdf"/>
     <addaction name="separator"/>
     <addaction name="actionDebug"/>
     <addaction name="separator"/>
@@ -1426,6 +1428,16 @@ QToolButton:pressed {
    </property>
    <property name="autoRepeat">
     <bool>false</bool>
+   </property>
+  </action>
+  <action name="actionPdfText">
+   <property name="text">
+    <string>Add text to PDFs (OCR) ...</string>
+   </property>
+  </action>
+  <action name="actionImagePdf">
+   <property name="text">
+    <string>Save PDF without text ...</string>
    </property>
   </action>
   <action name="actionOcrModel">

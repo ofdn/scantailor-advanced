@@ -12,6 +12,7 @@
 #include <QFileSystemModel>
 #include <QMenu>
 #include <QMessageBox>
+#include <QProgressDialog>
 #include <QResource>
 #include <QScrollBar>
 #include <QSortFilterProxyModel>
@@ -32,7 +33,9 @@
 #include "FilterOptionsWidget.h"
 #include "FixDpiDialog.h"
 #include "ImageInfo.h"
+#include "ImageLoader.h"
 #include "ImageMetadataLoader.h"
+#include "ImagePdf.h"
 #include "ImageViewBase.h"
 #include "LoadFileTask.h"
 #include "LoadFilesStatusDialog.h"
@@ -44,6 +47,7 @@
 #include "PageOrientationPropagator.h"
 #include "PageSelectionAccessor.h"
 #include "PageSequence.h"
+#include "PdfTextDialog.h"
 #include "ProcessingIndicationWidget.h"
 #include "ProcessingTaskQueue.h"
 #include "ProjectCreationContext.h"
@@ -320,6 +324,8 @@ MainWindow::MainWindow()
 
   connect(actionSettings, SIGNAL(triggered(bool)), this, SLOT(openSettingsDialog()));
   connect(actionOcr, SIGNAL(triggered(bool)), this, SLOT(recognizeText()));
+  connect(actionPdfText, SIGNAL(triggered(bool)), this, SLOT(addTextToPdfs()));
+  connect(actionImagePdf, SIGNAL(triggered(bool)), this, SLOT(saveImagePdf()));
   connect(actionOcrModel, SIGNAL(triggered(bool)), this, SLOT(chooseOcrModel()));
   connect(actionDefaults, SIGNAL(triggered(bool)), this, SLOT(openDefaultParamsDialog()));
 
@@ -1534,9 +1540,9 @@ bool MainWindow::chooseOcrModel() {
   return OcrModelDialog(this).exec() == QDialog::Accepted;
 }
 
-void MainWindow::recognizeText() {
+QStringList MainWindow::outputPages(const QString& title) {
   if (isBatchProcessingInProgress() || !isProjectLoaded()) {
-    return;
+    return QStringList();
   }
 
   QStringList images;
@@ -1550,28 +1556,76 @@ void MainWindow::recognizeText() {
     }
   }
   if (images.isEmpty()) {
-    QMessageBox::information(this, tr("Recognize text"), tr("Run step 6, Output, for all pages first."));
-    return;
+    QMessageBox::information(this, title, tr("Run step 6, Output, for all pages first."));
+    return QStringList();
   }
   if ((missing > 0)
-      && (QMessageBox::question(this, tr("Recognize text"),
+      && (QMessageBox::question(this, title,
                                 tr("%1 pages have no output yet and will be left out. Continue?").arg(missing))
           != QMessageBox::Yes)) {
+    return QStringList();
+  }
+  return images;
+}
+
+QString MainWindow::choosePdf(const QString& title) {
+  const QString name(m_projectFile.isEmpty() ? "book" : QFileInfo(m_projectFile).completeBaseName());
+  return QFileDialog::getSaveFileName(this, title, QDir(m_outFileNameGen.outDir()).filePath(name + ".pdf"),
+                                      tr("PDF files") + " (*.pdf)");
+}
+
+void MainWindow::recognizeText() {
+  const QStringList images(outputPages(tr("Recognize text")));
+  if (images.isEmpty()) {
     return;
   }
-
   if (!(OcrModels::isAlwaysUsed() && OcrModels::chosen().isInstalled()) && !chooseOcrModel()) {
     return;
   }
-
-  const QString name(m_projectFile.isEmpty() ? "book" : QFileInfo(m_projectFile).completeBaseName());
-  const QString pdf(QFileDialog::getSaveFileName(this, tr("Save searchable PDF"),
-                                                 QDir(m_outFileNameGen.outDir()).filePath(name + ".pdf"),
-                                                 tr("PDF files") + " (*.pdf)"));
+  const QString pdf(choosePdf(tr("Save searchable PDF")));
   if (!pdf.isEmpty()) {
     auto* dialog = new OcrDialog(images, pdf, OcrModels::chosen(), this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     dialog->start();
+  }
+}
+
+void MainWindow::addTextToPdfs() {
+  auto* dialog = new PdfTextDialog(this);
+  dialog->setAttribute(Qt::WA_DeleteOnClose);
+  dialog->setWindowModality(Qt::WindowModal);
+  dialog->show();
+}
+
+void MainWindow::saveImagePdf() {
+  const QString title(tr("Save PDF without text"));
+  const QStringList images(outputPages(title));
+  const QString path(images.isEmpty() ? QString() : choosePdf(title));
+  if (path.isEmpty()) {
+    return;
+  }
+
+  QProgressDialog progress(tr("Saving the pages"), tr("Cancel"), 0, images.size(), this);
+  progress.setWindowTitle(title);
+  progress.setWindowModality(Qt::WindowModal);
+  ImagePdf pdf(path);
+  int saved = 0;
+  for (const QString& image : images) {
+    if (!pdf.addPage(ImageLoader::load(image))) {
+      progress.reset();
+      QMessageBox::warning(this, title,
+                           tr("Could not add %1 to the PDF.").arg(QFileInfo(image).fileName()) + "\n" + pdf.error());
+      return;
+    }
+    progress.setValue(++saved);
+    if (progress.wasCanceled()) {
+      return;
+    }
+  }
+  if (pdf.finish()) {
+    QMessageBox::information(this, title, tr("Saved:") + "\n" + QDir::toNativeSeparators(path));
+  } else {
+    QMessageBox::warning(this, title, pdf.error());
   }
 }
 
@@ -1662,6 +1716,7 @@ void MainWindow::updateProjectActions() {
   actionFixDpi->setEnabled(loaded);
   actionRelinking->setEnabled(loaded);
   actionOcr->setEnabled(loaded);
+  actionImagePdf->setEnabled(loaded);
   actionReverseTwoPageOrder->setEnabled(loaded);
 }
 

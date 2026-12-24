@@ -9,15 +9,13 @@
 #include <QMessageBox>
 #include <QRegularExpression>
 
-namespace {
-QString programPath() {
+QString ocrProgram(const QString& name) {
 #ifdef Q_OS_WIN
-  return QCoreApplication::applicationDirPath() + "/ocr/tesseract.exe";
+  return QCoreApplication::applicationDirPath() + "/ocr/" + name + ".exe";
 #else
-  return QCoreApplication::applicationDirPath() + "/tesseract";
+  return QCoreApplication::applicationDirPath() + "/" + name;
 #endif
 }
-}  // namespace
 
 OcrDialog::OcrDialog(const QStringList& images, const QString& pdfPath, const OcrModel& model, QWidget* parent)
     : QProgressDialog(QString(), tr("Cancel"), 0, images.size(), parent), m_images(images), m_model(model) {
@@ -57,7 +55,7 @@ void OcrDialog::start() {
   list.close();
 
   // written to the temporary folder first, so a stopped run leaves no half PDF behind
-  m_process.start(programPath(),
+  m_process.start(ocrProgram("tesseract"),
                   {QDir::toNativeSeparators(list.fileName()), QDir::toNativeSeparators(m_tempDir.filePath("book")),
                    "--tessdata-dir", QDir::toNativeSeparators(m_model.folder()), "-l", m_model.name(), "--psm", "3",
                    "-c", "tessedit_create_pdf=1", "-c", "tessedit_create_txt=1"});
@@ -111,7 +109,7 @@ void OcrDialog::processFinished(int exitCode, QProcess::ExitStatus status) {
 
 void OcrDialog::processFailed(QProcess::ProcessError error) {
   if (error == QProcess::FailedToStart) {
-    fail(tr("Could not start %1").arg(QDir::toNativeSeparators(programPath())));
+    fail(tr("Could not start %1").arg(QDir::toNativeSeparators(ocrProgram("tesseract"))));
   }
 }
 
